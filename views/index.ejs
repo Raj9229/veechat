@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Chat App</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
+
+</head>
+
+<body class="bg-gray-100">
+
+<div class="max-w-xl mx-auto mt-10 bg-white p-5 rounded shadow">
+
+    <h1 class="text-2xl font-bold mb-5">
+
+        Simple Chat App
+
+    </h1>
+
+    <!-- Messages yaha dikhenge -->
+    <div
+        id="messages"
+        class="border h-80 overflow-y-auto p-3 rounded mb-4 space-y-2">
+
+    </div>
+
+    <!-- Input -->
+    <div class="flex gap-2">
+
+        <input
+            id="message"
+            type="text"
+            placeholder="Type message..."
+            class="border flex-1 p-2 rounded">
+
+        <button
+            id="send"
+            class="bg-blue-500 text-white px-5 rounded">
+
+            Send
+
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    // ============================
+    // Server se connection banao
+    // ============================
+
+    const socket = io();
+
+    // HTML Elements
+    const input = document.getElementById("message");
+    const button = document.getElementById("send");
+    const messages = document.getElementById("messages");
+
+    // ============================
+    // Send Button
+    // ============================
+
+    button.addEventListener("click", () => {
+
+        // Input empty hai to kuch mat karo
+        if(input.value.trim()==="") return;
+
+        // Server ko message bhejo
+        socket.emit("chat message", input.value);
+
+        // Input clear
+        input.value="";
+
+    });
+
+    // ============================
+    // Server se message receive
+    // ============================
+
+    socket.on("chat message",(msg)=>{
+
+        // Naya div create karo
+        const div=document.createElement("div");
+
+        div.className="bg-gray-200 p-2 rounded";
+
+        div.innerText=msg;
+
+        // Message screen par dikhao
+        messages.appendChild(div);
+
+        // Automatically niche scroll ho jao
+        messages.scrollTop=messages.scrollHeight;
+
+    });
+
+</script>
+
+</body>
+
+</html>
